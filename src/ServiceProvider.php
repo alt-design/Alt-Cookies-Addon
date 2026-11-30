@@ -5,6 +5,7 @@ use AltDesign\AltCookiesAddon\Support\ScanStore;
 use AltDesign\AltCookiesAddon\Widgets\CookieScan;
 use Illuminate\Support\Str;
 use Facades\Statamic\Version;
+use AltDesign\AltCookiesAddon\Helpers\Data;
 use AltDesign\AltCookiesAddon\Support\AltToolsNav;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
@@ -22,6 +23,10 @@ class ServiceProvider extends AddonServiceProvider
 
     protected $widgets = [
         CookieScan::class,
+    ];
+
+    protected $updateScripts = [
+        \AltDesign\AltCookiesAddon\UpdateScripts\CopySettingsToResources::class,
     ];
 
     protected $publishables = [
@@ -57,6 +62,10 @@ class ServiceProvider extends AddonServiceProvider
 
         $this->app->singleton(CookieCatalogue::class);
         $this->app->singleton(ScanStore::class);
+
+        // The tags read the settings several times for one page. Resolve them once per request;
+        // scoped, so queue workers and Octane start each job or request afresh.
+        $this->app->scoped(Data::BINDING, fn () => Data::readAddonSettings());
     }
 
     /**
