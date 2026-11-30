@@ -1,0 +1,50 @@
+name: Pest Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+      - 1.2.x
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [8.3, 8.4]
+        # Latest: settings are Statamic addon settings. 5: they stay in content/alt-cookies.
+        statamic: [latest, '5']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, curl, libxml, mbstring, zip, pdo, sqlite, pdo_sqlite, bcmath, intl, gd, exif, iconv, fileinfo
+          coverage: none
+
+      - name: Install dependencies
+        if: matrix.statamic == 'latest'
+        run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Run Pest tests
+        if: matrix.statamic == 'latest'
+        run: vendor/bin/pest
+
+      # The eloquent driver that has addon settings needs Statamic 6, so it comes out here and
+      # only the tests that do not need a database run.
+      - name: Install dependencies with Statamic 5
+        if: matrix.statamic == '5'
+        run: |
+          composer remove --dev --no-update statamic/eloquent-driver
+          composer require --dev --prefer-dist --no-interaction --no-progress -W "statamic/cms:^5.74" "orchestra/testbench:^10.0"
+
+      - name: Run Pest tests on Statamic 5
+        if: matrix.statamic == '5'
+        run: vendor/bin/pest --testsuite=Feature

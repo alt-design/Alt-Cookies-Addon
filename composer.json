@@ -7,6 +7,11 @@
             "AltDesign\\AltCookiesAddon\\": "src"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "AltDesign\\AltCookiesAddon\\Tests\\": "tests"
+        }
+    },
     "extra": {
         "statamic": {
             "name": "Alt Cookies",
@@ -21,9 +26,16 @@
     "require": {
         "statamic/cms": "^4.0|^5.74|^6.26"
     },
+    "require-dev": {
+        "pestphp/pest": "^4.4",
+        "pestphp/pest-plugin-laravel": "^4.1",
+        "orchestra/testbench": "^10.0|^11.2",
+        "statamic/eloquent-driver": "^5.14"
+    },
     "config": {
         "allow-plugins": {
-            "pixelfear/composer-dist-plugin": true
+            "pixelfear/composer-dist-plugin": true,
+            "pestphp/pest-plugin": true
         }
     }
 }

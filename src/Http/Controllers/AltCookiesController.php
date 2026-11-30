@@ -15,7 +15,19 @@ class AltCookiesController
         $data = new Data('settings');
 
         $blueprint = $data->getBlueprint(true);
-        $fields = $blueprint->fields()->addValues($data->all())->preProcess();
+        $values = $data->all();
+
+        // A switch missing from saved settings is off, which is how the site itself reads it.
+        // Only a site with nothing saved yet is shown the blueprint's defaults.
+        if (Data::hasAddonSettings()) {
+            foreach ($blueprint->fields()->all() as $handle => $field) {
+                if ($field->type() === 'toggle') {
+                    $values[$handle] = $values[$handle] ?? false;
+                }
+            }
+        }
+
+        $fields = $blueprint->fields()->addValues($values)->preProcess();
 
         // Statamic >= V6
         if(intval(Str::before(Version::get(), '.')) >= 6) {

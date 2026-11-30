@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Str;
 use Facades\Statamic\Version;
+use AltDesign\AltCookiesAddon\Helpers\Data;
 use AltDesign\AltCookiesAddon\Support\AltToolsNav;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
@@ -17,6 +18,10 @@ class ServiceProvider extends AddonServiceProvider
         \AltDesign\AltCookiesAddon\Tags\AltCookies::class,
     ];
 
+    protected $updateScripts = [
+        \AltDesign\AltCookiesAddon\UpdateScripts\CopySettingsToResources::class,
+    ];
+
     protected $publishables = [
         __DIR__.'/../resources/dist' => '',
     ];
@@ -29,6 +34,15 @@ class ServiceProvider extends AddonServiceProvider
         ],
         'publicDirectory' => 'resources/dist',
     ];
+
+    public function register()
+    {
+        parent::register();
+
+        // The tags read the settings several times for one page. Resolve them once per request;
+        // scoped, so queue workers and Octane start each job or request afresh.
+        $this->app->scoped(Data::BINDING, fn () => Data::readAddonSettings());
+    }
 
     /**
      * Add to the nav so it appears in the CP.
