@@ -32,6 +32,21 @@ it('marks the simple overlay popup as a modal dialog too', function () {
         ->toContain('Accept All Cookies');
 });
 
+it('offers accept all beside accept selection, so an unticked banner is not mistaken for accepting everything', function (bool $overlay) {
+    expect(renderToast(['overlay' => $overlay]))
+        ->toContain('onclick="window.altCookies.acceptAll()">Accept All</button>')
+        ->toContain('onclick="window.altCookies.userConsentGranted()">Accept Selection</button>')
+        ->not->toContain('>Accept</button>');
+})->with(['overlay' => true, 'no overlay' => false]);
+
+it('accepts all by ticking every category the banner offers, so a category switched off is never granted', function () {
+    $script = file_get_contents(__DIR__.'/../../resources/js/frontend-manager.js');
+
+    expect($script)
+        ->toContain("querySelectorAll('#alt-cookies-consent-toast .alt-cookies-checkbox')")
+        ->not->toMatch('/acceptAll[^}]*consentLevel = 4/');
+});
+
 it('keeps the banner without the overlay as a non-modal region', function () {
     expect(renderToast(['overlay' => false]))
         ->toContain('role="region" aria-label="Cookie consent"')

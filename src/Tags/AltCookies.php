@@ -210,6 +210,16 @@ class AltCookies extends Tags
         return 'window.altCookies.userConsentGranted()';
     }
 
+    /**
+     * The {{ AltCookies:acceptAll }} tag.
+     * Accepts every category the banner offers.
+     * @return string
+     */
+    public function acceptAll()
+    {
+        return 'window.altCookies.acceptAll()';
+    }
+
     public function decline()
     {
         return 'window.altCookies.userConsentDenied()';

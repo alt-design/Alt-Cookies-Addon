@@ -1,6 +1,6 @@
 {
   "resources/css/alt-cookies-addon.css": {
-    "file": "assets/alt-cookies-addon-LQVfJEIr.css",
+    "file": "assets/alt-cookies-addon-DamiFMJG.css",
     "src": "resources/css/alt-cookies-addon.css",
     "isEntry": true,
     "name": "alt-cookies-addon",
@@ -15,7 +15,7 @@
     "isEntry": true
   },
   "resources/js/frontend-manager.js": {
-    "file": "assets/frontend-manager--0cEpk3q.js",
+    "file": "assets/frontend-manager-p4SiB081.js",
     "name": "frontend-manager",
     "src": "resources/js/frontend-manager.js",
     "isEntry": true
