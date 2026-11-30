@@ -8,11 +8,17 @@ window.altCookies = {
     returnFocusTo : null,
     inertElements : [],
     pageObserver : null,
-    // Called with the accept button
+    // Called with the accept selection button
     userConsentGranted : function ()
     {
         window.altCookies.buildConsentLevel(true);
         window.altCookies.applyConsentLevel();
+    },
+    // Ticks only the categories the banner offers, so one switched off in the settings is never granted
+    acceptAll : function ()
+    {
+        document.querySelectorAll('#alt-cookies-consent-toast .alt-cookies-checkbox').forEach((checkbox) => checkbox.checked = true);
+        window.altCookies.userConsentGranted();
     },
     simpleConsentGranted : function ()
     {
