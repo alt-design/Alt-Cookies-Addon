@@ -1,8 +1,7 @@
 <?php namespace AltDesign\AltCookiesAddon\Helpers;
 
-use Statamic\Fields\BlueprintRepository;
-
 use Statamic\Facades\Addon;
+use Statamic\Facades\Blueprint;
 use Statamic\Facades\YAML;
 use Statamic\Filesystem\Manager;
 
@@ -25,6 +24,11 @@ class Data
      * Container key holding the settings for the current request, so they are read once.
      */
     const BINDING = 'alt-cookies.settings';
+
+    /**
+     * Statamic caches a blueprint's fields by its handle, so no other addon may use this one.
+     */
+    const BLUEPRINT_HANDLE = 'alt_cookies_settings';
 
     /**
      * Where the settings lived before Statamic had addon settings, relative to the site root.
@@ -178,7 +182,9 @@ class Data
     public function getBlueprint($default = false)
     {
         if($default) {
-            return with(new BlueprintRepository)->setDirectory(__DIR__ . '/../../resources/blueprints')->find($this->type);
+            $contents = YAML::file(__DIR__ . '/../../resources/blueprints/settings.yaml')->parse();
+
+            return Blueprint::make(self::BLUEPRINT_HANDLE)->setContents($contents);
         }
 
         return false;
